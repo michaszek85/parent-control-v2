@@ -1,18 +1,16 @@
 # Rules for AI
 
-This file provides guidance to AI Agent when working with code in this repository.
+## Key conventions
 
-## Commands
-
-- `npm run dev` — start dev server (Cloudflare workerd runtime)
-- `npm run build` — production build (SSR via `@astrojs/cloudflare`)
-- `npm run preview` — preview production build
-- `npm run lint` — ESLint with type-checked rules
-- `npm run lint:fix` — auto-fix lint issues
-- `npm run format` — Prettier (includes prettier-plugin-astro + prettier-plugin-tailwindcss)
-- `npm run smoke` — dependency-free auth-flow smoke test (`scripts/smoke.mjs`) against a running server, `BASE_URL` env (default `http://localhost:4321`). Run after dependency upgrades; CI runs it against the production preview with a local Supabase.
-
-Pre-commit hooks: husky + lint-staged runs `eslint --fix` on `*.{ts,tsx,astro}` and `prettier --write` on `*.{json,css,md}`.
+- **Path alias**: use `@/` for imports from `src/`; the mapping is configured in @tsconfig.json.
+- **Components**: use Astro components for pages, layouts, and server-rendered UI. Use React for interactive UI; add an Astro `client:*` directive only when browser-side hydration is required.
+- **Tailwind class merging**: use the `cn()` helper from `@/lib/utils` (clsx + tailwind-merge) for conditional/merged class names. Do not concatenate class strings manually.
+- **shadcn/ui**: components live in `src/components/ui/`, "new-york" style variant. Install new ones with `npx shadcn@latest add [name]`.
+- **API routes**: use uppercase `GET`, `POST` exports; validate input with zod.
+- **Supabase migrations**: use `supabase/migrations/` and the `YYYYMMDDHHmmss_short_description.sql` naming format. Enable RLS on every new table. Define policies explicitly for each allowed operation and intended role; do not use `FOR ALL`.
+- **React**: no Next.js directives ("use client" etc.). Extract hooks to `src/components/hooks/`.
+- **Services/helpers**: put business logic in `src/lib/services/` and reusable stateless helpers in `src/lib/`.
+- **Shared types** (entities, DTOs) go in `src/types.ts`.
 
 ## Architecture
 
@@ -30,26 +28,19 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 - Auth pages: `src/pages/auth/{signin,signup,confirm-email}.astro`
 - Protected page example: `src/pages/dashboard.astro`
 
-### Key conventions
+## Commands
 
-- **Path alias**: `@/*` maps to `./src/*` (tsconfig paths).
-- **Astro components** for static content/layout; **React components** only when interactivity is needed.
-- **Tailwind class merging**: use the `cn()` helper from `@/lib/utils` (clsx + tailwind-merge) for conditional/merged class names. Do not concatenate class strings manually.
-- **shadcn/ui**: components live in `src/components/ui/`, "new-york" style variant. Install new ones with `npx shadcn@latest add [name]`.
-- **API routes**: use uppercase `GET`, `POST` exports; validate input with zod.
-- **Supabase migrations**: `supabase/migrations/` using naming format `YYYYMMDDHHmmss_short_description.sql`. Always enable RLS on new tables with granular per-operation, per-role policies.
-- **React**: no Next.js directives ("use client" etc.). Extract hooks to `src/components/hooks/`.
-- **Services/helpers** go in `src/lib/` (or `src/lib/services/` for extracted business logic).
-- **Shared types** (entities, DTOs) go in `src/types.ts`.
+- Available npm scripts and their definitions are listed in @package.json.
+- `npm run smoke` runs the dependency-free auth-flow smoke test (`scripts/smoke.mjs`) against a running server. Set `BASE_URL` to override the default `http://localhost:4321`. Run it after dependency upgrades.
 
-### Environment
+## Environment
 
-- Node.js v26.13.0 (see `.nvmrc`)
-- Env vars: `SUPABASE_URL`, `SUPABASE_KEY` (copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev)
+- Use the Node.js version in @.nvmrc.
+- Set `SUPABASE_URL` and `SUPABASE_KEY` in `.env` for Node or `.dev.vars` for local Cloudflare development; do not commit secrets.
 - Local Supabase: `npx supabase start` (requires Docker)
 - Cloudflare local dev: secrets go in `.dev.vars` (gitignored)
 - Deploy: `npx wrangler deploy` (requires Cloudflare account + `wrangler` auth)
 
 ## CI
 
-GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint + build on every push and PR to master. Requires `SUPABASE_URL` and `SUPABASE_KEY` repository secrets for the build step.
+CI checks and required secrets are defined in @.github/workflows/ci.yml.
