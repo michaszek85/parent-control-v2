@@ -16,7 +16,7 @@ Checkbox oznacza zadanie wykonane i zweryfikowane. Zatwierdzenie planu nie zast�
 ## Faza 1 — konfiguracja i walidacja lokalna
 
 - [x] Zmienić nazwę Workera z `10x-astro-starter` na `parent-control` w [wrangler.jsonc](../../wrangler.jsonc).
-- [ ] Dodać blok `previews` i sprawdzić, czy wersja Wrangler z lockfile obsługuje Workers Previews.
+- [x] Dodać blok `previews` i sprawdzić, czy wersja Wrangler z lockfile obsługuje Workers Previews.
 - [ ] Uzgodnić [tech-stack.md](../foundation/tech-stack.md) z decyzją o Workers.
 - [ ] Uruchomić `npm run lint`, `npx astro check`, `npm run build` i `npm run smoke` z lokalnym Supabase.
 - [ ] Sprawdzić build i preview w runtime Cloudflare oraz działanie obecnego logowania.
