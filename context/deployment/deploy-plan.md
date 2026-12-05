@@ -32,7 +32,7 @@ Checkbox oznacza zadanie wykonane i zweryfikowane. Zatwierdzenie planu nie zast�
   - W projekcie produkcyjnym ustawiono jako planowany Site URL i dozwolony adres `https://parent-control.parent-control.workers.dev`. Produkcja nie jest jeszcze wdrożona; po wdrożeniu należy potwierdzić adres oraz przetestować e-mail i logowanie. W razie zmiany adresu zaktualizować oba ustawienia.
 - [x] **Człowiek:** skonfigurować dostawcę SMTP w produkcyjnym projekcie Supabase. Konfiguracja zgłoszona przez użytkownika 2026-12-05; wysyłka nie została jeszcze przetestowana.
 - [ ] Po wdrożeniu produkcji przetestować wysyłkę e-maila, potwierdzenie rejestracji i logowanie na adresie spoza zespołu Supabase. Jeśli używana jest własna domena nadawcza, zweryfikować także SPF/DKIM/DMARC.
-- [ ] Wybrać adres aplikacji: `workers.dev` lub własną domenę; w drugim przypadku zaplanować DNS i potwierdzić własność domeny.
+- [x] Wybrać adres aplikacji: `workers.dev`; produkcja: `https://parent-control.parent-control.workers.dev`.
 - [ ] Ograniczyć rejestrację i dostęp zgodnie z modelem jednego gospodarstwa. Starter ma obecnie publiczny formularz rejestracji.
 
 **Kryterium ukończenia:** konta testowe potwierdzają e-mail i logują się we właściwym środowisku; preview nie korzysta z produkcyjnego Supabase.
