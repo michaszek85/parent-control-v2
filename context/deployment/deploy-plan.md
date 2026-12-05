@@ -29,8 +29,8 @@ Dotychczasowe wykonane kroki:
 
 Przed właściwym wdrożeniem powtórzyć walidację dla dokładnie tego stanu kodu, który zostanie wdrożony:
 
-- [ ] Użyć Node.js z [.nvmrc](../../.nvmrc), uruchomić lokalny Supabase (`npx supabase start`; wymaga Docker) i skonfigurować lokalne `SUPABASE_URL` oraz `SUPABASE_KEY` w `.env` i `.dev.vars`. Nie używać danych produkcyjnych.
-- [ ] Uruchomić:
+- [x] Użyć Node.js z [.nvmrc](../../.nvmrc), uruchomić lokalny Supabase (`SUPABASE_EXPERIMENTAL_STACK=1 npx --yes supabase@3.5.0 start --runtime podman`; wymaga Podmana i experimental stack) i skonfigurować lokalne `SUPABASE_URL` oraz `SUPABASE_KEY` w `.env` i `.dev.vars`. Nie używać danych produkcyjnych.
+- [x] Uruchomić:
 
   ```bash
   npx astro sync
@@ -39,10 +39,12 @@ Przed właściwym wdrożeniem powtórzyć walidację dla dokładnie tego stanu k
   npm run build
   ```
 
-- [ ] Uruchomić `npm run preview` i w drugim terminalu `BASE_URL=http://localhost:4321 npm run smoke`. Po teście zatrzymać serwer preview. Smoke test tworzy użytkownika i wymaga wyłączonego potwierdzania e-maila; **nie uruchamiać go na produkcji**.
-- [ ] Zanotować w tym planie sprawdzony commit lub stan drzewa roboczego i wyniki. Jeśli kod zmieni się przed wdrożeniem, powtórzyć odpowiednie kontrole.
+- [x] Uruchomić `npm run preview` i w drugim terminalu `BASE_URL=http://localhost:4321 npm run smoke`. Po teście zatrzymać serwer preview. Smoke test tworzy użytkownika i wymaga wyłączonego potwierdzania e-maila; **nie uruchamiać go na produkcji**.
+- [x] Zanotować w tym planie sprawdzony commit lub stan drzewa roboczego i wyniki. Jeśli kod zmieni się przed wdrożeniem, powtórzyć odpowiednie kontrole.
 
 **Kryterium ukończenia:** wszystkie kontrole przechodzą dla wdrażanego kodu.
+
+**Wynik wykonania (2026-12-05; baza commit `3de9331`, sprawdzony stan roboczy):** uruchomiono lokalny Supabase przez CLI 3.5.0 z runtime Podman. Zmieniono przestarzałą sekcję `[inbucket]` na `[local_smtp]` w [config.toml](../../supabase/config.toml), aby CLI v3 mógł odczytać konfigurację. `astro sync`, lint, `astro check` (29 plików, 0 błędów i ostrzeżeń), build oraz wszystkie 8 kroków smoke testu przeszły na Node.js 26.13.0 z lokalnym Supabase. Build zgłosił ostrzeżenie o braku `site` w konfiguracji sitemap. Test korzystał z lokalnych sekretów w ignorowanych `.env` i `.dev.vars`, bez danych produkcyjnych.
 
 ## Faza 2 — przygotowanie produkcji
 
