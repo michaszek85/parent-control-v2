@@ -46,7 +46,7 @@ Przed właściwym wdrożeniem powtórzyć walidację dla dokładnie tego stanu k
 
 **Wynik wykonania (2026-12-05; baza commit `3de9331`, sprawdzony stan roboczy):** uruchomiono lokalny Supabase przez CLI 3.5.0 z runtime Podman. Zmieniono przestarzałą sekcję `[inbucket]` na `[local_smtp]` w [config.toml](../../supabase/config.toml), aby CLI v3 mógł odczytać konfigurację. `astro sync`, lint, `astro check` (29 plików, 0 błędów i ostrzeżeń), build oraz wszystkie 8 kroków smoke testu przeszły na Node.js 26.13.0 z lokalnym Supabase. Build zgłosił ostrzeżenie o braku `site` w konfiguracji sitemap. Test korzystał z lokalnych sekretów w ignorowanych `.env` i `.dev.vars`, bez danych produkcyjnych.
 
-## Faza 2 — przygotowanie produkcji (częściowo zakończona)
+## Faza 2 — przygotowanie produkcji (zakończona dla zakresu testowego logowania)
 
 Dotychczas odnotowano:
 
@@ -60,7 +60,7 @@ Przed zmianami produkcyjnymi:
 - [x] **Człowiek (potwierdzono 2026-12-05):** potwierdzono właściwe konto Cloudflare, projekt produkcyjny Supabase, koszty, limity i możliwości odtwarzania kopii.
 - [x] **Potwierdzone przez użytkownika 2026-12-05:** produkcyjny Site URL i dozwolone redirect URLs w Supabase są poprawne.
 - [x] Potwierdzono w Fazie 4 na koncie testowym: produkcyjne potwierdzanie e-maila działa, a link wraca do aplikacji. Endpoint rejestracji nie przekazuje jawnego `redirectTo`.
-- [ ] Sprawdzić stan schematu produkcyjnego Supabase oraz migracji. Użytkownik potwierdził, że schemat/migracje nie zostały wykonane. Jeśli są wymagane, przygotować i osobno zatwierdzić ich zastosowanie oraz plan odzyskiwania danych. Rollback Workera nie cofa bazy.
+- [x] Zakres wdrożenia obejmuje wyłącznie starter i testy uwierzytelniania; nie wdrożono funkcji PRD wymagających własnego schematu aplikacji, więc migracje aplikacyjne nie są potrzebne na tym etapie. Schemat/migracje produkcyjnej bazy nie zostały wykonane i baza nie była zmieniana. Zaprojektować oraz osobno zatwierdzić migracje i plan odzyskiwania przed wdrożeniem funkcji PRD zapisujących własne dane.
 - [x] Przygotowano produkcyjny Project URL `https://dxjxjvsvrmynsvsxsjfn.supabase.co` i identyfikację klucza publishable produkcyjnego projektu. Pełna wartość klucza nie została zapisana ani ujawniona w tym planie; wpisuje ją człowiek w Fazy 3. Nie używać `sb_secret_...` ani `service_role`, które omijają RLS.
 - [x] Sprawdzono wersję Wrangler i konto:
 
@@ -72,7 +72,7 @@ Przed zmianami produkcyjnymi:
 
 - [x] Potwierdzono, że konfiguracja wskazuje Worker `parent-control` na właściwym koncie i nie nadpisze istniejącego wdrożenia.
 
-**Pozostałe do zamknięcia w Fazie 2:** ustalić stan schematu i migracji produkcyjnej bazy.
+**Pozostałe do zamknięcia w Fazie 2:** brak dla testowego wdrożenia logowania. Schemat i migracje aplikacyjne pozostają poza zakresem do czasu wdrażania funkcji PRD, które wymagają własnych tabel.
 
 **Wynik częściowy (2026-12-05):** Wrangler 4.171.0 jest zalogowany do konta `Gawlinski.michal@gmail.com's Account`, account ID `229b19b0fe2885c126f2efcd0eebb0db`. [wrangler.jsonc](../../wrangler.jsonc) jawnie definiuje Worker `parent-control`; lista wdrożeń i wersji nie zwróciła wcześniejszych wdrożeń, więc pierwsze wdrożenie nie nadpisze istniejącej wersji pod tą nazwą. Dostępne projekty Supabase to aktywny produkcyjny `parent-control-v2` (`dxjxjvsvrmynsvsxsjfn`) oraz oddzielny testowy `parent-control-v2-test` (`ilgoczcvnbtopcowmnxl`). Repozytorium nie zawiera plików migracji ani instrukcji SQL dla Supabase. Użytkownik potwierdził poprawność produkcyjnego Site URL i redirect URLs; potwierdził też, że schemat/migracje produkcyjnej bazy nie zostały wykonane. Nie wprowadzono zmian w produkcyjnym projekcie.
 
@@ -100,7 +100,7 @@ Przed zmianami produkcyjnymi:
 - [x] Użytkownik potwierdził użycie współdzielonego nadawcy SMTP; kontrola SPF/DKIM/DMARC własnej domeny nie dotyczy.
 - [x] Sprawdzić błędy Workera podczas własnych testów; nie logować danych zdrowotnych, tokenów ani cookies.
 
-**Wynik (2026-12-05):** publiczne strony `/`, `/auth/signin`, `/auth/signup` i `/auth/confirm-email` zwróciły HTTP 200; favicon i arkusz CSS zwróciły HTTP 200. HTTPS działa, a anonimowe żądanie `/dashboard` przekierowuje do `/auth/signin`. Użytkownik potwierdził test wiadomości e-mail na zewnętrznej skrzynce i użycie linku potwierdzającego; używany jest współdzielony nadawca SMTP. Zalogowana sesja otworzyła `/dashboard`; po wylogowaniu strona główna pokazała stan niezalogowany, a kolejne żądanie `/dashboard` przekierowało do `/auth/signin`. W Workerze istnieją sekrety `SUPABASE_URL` i `SUPABASE_KEY`; ich wartości nie były odczytywane. Ogonek Cloudflare ograniczony do błędów i własnego IP nie zwrócił błędów podczas sprawdzanych żądań; nie jest to przegląd historycznych logów ani ruchu innych użytkowników. Konto testowe pozostaje w Supabase.
+**Wynik (2026-12-05):** test obejmował wyłącznie starter i uwierzytelnianie; nie wdrożono żadnych funkcji PRD poza testowaniem logowania. Publiczne strony `/`, `/auth/signin`, `/auth/signup` i `/auth/confirm-email` zwróciły HTTP 200; favicon i arkusz CSS zwróciły HTTP 200. HTTPS działa, a anonimowe żądanie `/dashboard` przekierowuje do `/auth/signin`. Użytkownik potwierdził test wiadomości e-mail na zewnętrznej skrzynce i użycie linku potwierdzającego; używany jest współdzielony nadawca SMTP. Zalogowana sesja otworzyła `/dashboard`; po wylogowaniu strona główna pokazała stan niezalogowany, a kolejne żądanie `/dashboard` przekierowało do `/auth/signin`. W Workerze istnieją sekrety `SUPABASE_URL` i `SUPABASE_KEY`; ich wartości nie były odczytywane. Ogonek Cloudflare ograniczony do błędów i własnego IP nie zwrócił błędów podczas sprawdzanych żądań; nie jest to przegląd historycznych logów ani ruchu innych użytkowników. Konto testowe pozostaje w Supabase.
 
 **Kryterium ukończenia:** starter działa pod docelowym adresem i przechodzi powyższe kontrole z użyciem kont testowych. Nie oznacza to gotowości produktu do użycia rodzinnego.
 
