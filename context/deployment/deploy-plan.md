@@ -57,7 +57,7 @@ Dotychczas odnotowano:
 
 Przed zmianami produkcyjnymi:
 
-- [ ] **Człowiek:** potwierdzić właściwe konto Cloudflare, projekt produkcyjny Supabase, koszty, limity i możliwości odtwarzania kopii.
+- [x] **Człowiek (potwierdzono 2026-12-05):** potwierdzono właściwe konto Cloudflare, projekt produkcyjny Supabase, koszty, limity i możliwości odtwarzania kopii.
 - [ ] W Supabase zweryfikować Site URL i dozwolone adresy przekierowań dla rzeczywistego adresu produkcyjnego oraz zachować potwierdzanie e-maila. Planowany adres ustawiono wcześniej; potwierdzić go po wdrożeniu. Endpoint rejestracji nie przekazuje jawnego `redirectTo`.
 - [ ] Sprawdzić stan schematu i migracji produkcyjnego Supabase. Jeśli wymagane są migracje, przygotować i osobno zatwierdzić ich zastosowanie oraz plan odzyskiwania danych. Rollback Workera nie cofa bazy.
 - [ ] Przygotować produkcyjny Project URL i klucz publishable albo `anon` do wpisania przez człowieka. Nie używać `sb_secret_...` ani `service_role`, które omijają RLS.
