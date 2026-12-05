@@ -78,17 +78,17 @@ Przed zmianami produkcyjnymi:
 
 ## Faza 3 — ręczne wdrożenie produkcyjne
 
-- [ ] **Człowiek:** po przejrzeniu wyników lokalnych testów i konfiguracji udzielić osobnej zgody na pierwsze wdrożenie oraz ustawienie sekretów produkcyjnych.
-- [ ] Ustawić `SUPABASE_URL` i `SUPABASE_KEY` z produkcyjnego projektu jako sekrety Workera w **Workers & Pages → parent-control → Settings → Variables and Secrets**. Alternatywnie użyć `npx wrangler secret put SUPABASE_URL` i `npx wrangler secret put SUPABASE_KEY`, wpisując wartości interaktywnie. Panel może wymagać istniejącego Workera.
-- [ ] Wdrożyć ręcznie zweryfikowany kod z katalogu głównego repozytorium:
+- [x] **Człowiek (potwierdzono 2026-12-05):** po przejrzeniu wyników lokalnych testów i konfiguracji udzielono osobnej zgody na pierwsze wdrożenie oraz ustawienie sekretów produkcyjnych.
+- [x] Ustawiono `SUPABASE_URL` i `SUPABASE_KEY` z produkcyjnego projektu jako sekrety Workera. Wartości wprowadzono przez niewyświetlające się w terminalu strumienie CLI; nie zapisano ich w repozytorium ani logach.
+- [x] Wdrożono ręcznie zweryfikowany kod z katalogu głównego repozytorium:
 
   ```bash
   npm run build
   npx wrangler deploy
   ```
 
-- [ ] Jeśli pierwszy Worker musi powstać przed ustawieniem sekretów, ustalić kolejność z człowiekiem przed publikacją. Do czasu skonfigurowania obu sekretów uwierzytelnianie może nie działać; nie używać wtedy aplikacji ani danych prywatnych.
-- [ ] Zapisać rzeczywisty adres, identyfikator wdrożenia oraz wdrożony commit lub stan drzewa roboczego.
+- [x] Pierwszy Worker utworzył się przed sekretami, po czym oba sekrety zostały ustawione bez użycia aplikacji lub danych prywatnych w trakcie konfiguracji.
+- [x] Rzeczywisty adres: `https://parent-control.parent-control.workers.dev`; ostatnia wersja po ustawieniu obu sekretów: `2442eb94-eb80-45d4-8d68-c6cd25efbfa3`; wdrożony stan roboczy oparty na bazie commit `3de9331`, z dokumentacją fazy 3 w tym commicie planu.
 
 **Bramka:** `wrangler secret put` tworzy i natychmiast wdraża nową wersję Workera; zapis sekretów w panelu również może wymagać wdrożenia. Żadnej z tych zmian nie wykonywać przed zgodą człowieka.
 
