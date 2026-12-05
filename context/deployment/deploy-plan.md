@@ -28,6 +28,8 @@ Checkbox oznacza zadanie wykonane i zweryfikowane. Zatwierdzenie planu nie zast�
 - [x] **Człowiek:** przygotować konto Cloudflare, dostęp do repozytorium GitHub oraz uprawnienia do konfiguracji środowisk.
 - [x] **Człowiek:** przygotować oddzielne projekty Supabase dla produkcji i testów; potwierdzić region, koszty, limity i możliwości odtwarzania kopii.
 - [ ] Skonfigurować Site URL i dozwolone adresy przekierowań osobno dla obu projektów. Zweryfikować przepływ potwierdzenia e-maila; obecny kod nie przekazuje jawnego `redirectTo`.
+  - 2026-12-05: w projekcie testowym ustawiono Site URL i dozwolony adres `https://main-parent-control.parent-control.workers.dev`. Użytkownik potwierdził otrzymanie e-maila, powrót do aplikacji i poprawne logowanie.
+  - W projekcie produkcyjnym ustawiono jako planowany Site URL i dozwolony adres `https://parent-control.parent-control.workers.dev`. Produkcja nie jest jeszcze wdrożona; po wdrożeniu należy potwierdzić adres oraz przetestować e-mail i logowanie. W razie zmiany adresu zaktualizować oba ustawienia.
 - [ ] **Człowiek:** wybrać dostawcę SMTP, skonfigurować go w Supabase oraz ustawić domenę nadawczą i SPF/DKIM/DMARC. Domyślna poczta Supabase nie jest przeznaczona do produkcji.
 - [ ] Wybrać adres aplikacji: `workers.dev` lub własną domenę; w drugim przypadku zaplanować DNS i potwierdzić własność domeny.
 - [ ] Ograniczyć rejestrację i dostęp zgodnie z modelem jednego gospodarstwa. Starter ma obecnie publiczny formularz rejestracji.
