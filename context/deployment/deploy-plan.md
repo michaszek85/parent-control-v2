@@ -128,8 +128,16 @@ Poniższe czynności wykonuj z katalogu głównego repozytorium. Wszystkie warto
 
 - [ ] Rozszerzyć [ci.yml](../../.github/workflows/ci.yml) tak, aby deployment następował dopiero po powodzeniu obu zadań CI.
 - [ ] **Człowiek:** utworzyć token Cloudflare o minimalnych dostępnych uprawnieniach i zapisać go wraz z account ID w sekretach GitHub Actions.
-- [ ] Zabezpieczyć gałąź `master`: wymagane zielone testy i zatwierdzenie PR. Zapewnić osobną jawną bramkę człowieka przed publikacją produkcyjną.
+- [ ] Zabezpieczyć gałąź `main`: wymagane zielone testy i zatwierdzenie PR. Zapewnić osobną jawną bramkę człowieka przed publikacją produkcyjną.
 - [ ] Nie włączać równoległego auto-deploy przez Workers Builds; GitHub Actions pozostaje jednym źródłem wdrożeń.
+
+**Przygotowany workflow:** [ci.yml](../../.github/workflows/ci.yml) obejmuje także domyślną gałąź `main`. Wdrożenie uruchamia się wyłącznie ręcznie (`workflow_dispatch`) dla `main`, po powodzeniu `ci` i `smoke`, a następnie po zatwierdzeniu środowiska `production`. Workflow przerywa, jeśli środowisko nie ma wymaganych recenzentów, administratorzy mogą omijać jego reguły albo `main` zmienił się przed wdrożeniem. Sam push i PR nie wdrażają aplikacji. Przed użyciem należy:
+
+1. W ustawieniach GitHub utworzyć środowisko `production`, ustawić **Required reviewers** i wyłączyć możliwość omijania reguł przez administratorów.
+2. W tym środowisku dodać sekrety `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL` i `SUPABASE_KEY`. Dwa ostatnie muszą pochodzić z produkcyjnego projektu Supabase; klucz musi być typu publishable/anon.
+3. Zabezpieczyć **`main`** przez PR i wymagane kontrole `ci` oraz `smoke`. Zmiany workflow wprowadzić przez PR, a po scaleniu uruchomić CI i potwierdzić jego wynik przed uruchomieniem wdrożenia.
+
+Workflow i reguły środowiska nie zostały jeszcze zweryfikowane w GitHub Actions; przygotowanie pliku nie oznacza wdrożenia.
 
 **Kryterium ukończenia:** niezatwierdzona lub nieprzetestowana zmiana nie może trafić na produkcję.
 
