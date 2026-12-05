@@ -25,8 +25,8 @@ Checkbox oznacza zadanie wykonane i zweryfikowane. Zatwierdzenie planu nie zast�
 
 ## Faza 2 — konta i integracje zewnętrzne
 
-- [ ] **Człowiek:** przygotować konto Cloudflare, dostęp do repozytorium GitHub oraz uprawnienia do konfiguracji środowisk.
-- [ ] **Człowiek:** przygotować oddzielne projekty Supabase dla produkcji i testów; potwierdzić region, koszty, limity i możliwości odtwarzania kopii.
+- [x] **Człowiek:** przygotować konto Cloudflare, dostęp do repozytorium GitHub oraz uprawnienia do konfiguracji środowisk.
+- [x] **Człowiek:** przygotować oddzielne projekty Supabase dla produkcji i testów; potwierdzić region, koszty, limity i możliwości odtwarzania kopii.
 - [ ] Skonfigurować Site URL i dozwolone adresy przekierowań osobno dla obu projektów. Zweryfikować przepływ potwierdzenia e-maila; obecny kod nie przekazuje jawnego `redirectTo`.
 - [ ] **Człowiek:** wybrać dostawcę SMTP, skonfigurować go w Supabase oraz ustawić domenę nadawczą i SPF/DKIM/DMARC. Domyślna poczta Supabase nie jest przeznaczona do produkcji.
 - [ ] Wybrać adres aplikacji: `workers.dev` lub własną domenę; w drugim przypadku zaplanować DNS i potwierdzić własność domeny.
