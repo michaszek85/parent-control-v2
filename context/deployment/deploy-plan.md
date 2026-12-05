@@ -104,6 +104,99 @@ Przed zmianami produkcyjnymi:
 
 **Kryterium ukończenia:** starter działa pod docelowym adresem i przechodzi powyższe kontrole z użyciem kont testowych. Nie oznacza to gotowości produktu do użycia rodzinnego.
 
+## Instrukcja ręczna — od testów do produkcji
+
+Polecenia wykonuj w Bashu, w katalogu głównym repozytorium. Zatrzymaj się przy pierwszym błędzie; nie wdrażaj kodu, dopóki wszystkie kontrole lokalne nie przejdą. To instrukcja kolejnego wdrożenia istniejącego Workera, a nie potwierdzenie, że zostało ono wykonane.
+
+### 1. Przygotowanie i lokalny Supabase
+
+Wymagane są Node.js z [.nvmrc](../../.nvmrc), npm, uruchomiony Podman i konto Cloudflare z dostępem do właściwego Workera. Jeśli używasz `nvm`:
+
+```bash
+nvm install
+nvm use
+node --version
+git status --short
+git log -1 --oneline
+npm ci
+```
+
+Sprawdź zmiany w drzewie roboczym: Wrangler wdroży również niezacommitowane zmiany. Zanotuj commit i stan drzewa, aby dało się ustalić, co przetestowano i wdrożono. `npm ci` odtwarza lokalne zależności na podstawie lockfile.
+
+Uruchom lokalny Supabase; wynik zawiera **lokalny** adres API oraz klucz `anon`:
+
+```bash
+SUPABASE_EXPERIMENTAL_STACK=1 npx --yes supabase@3.5.0 start --runtime podman
+```
+
+Wynik może zawierać także inne klucze: nie kopiuj go do rozmowy ani logów. Ręcznie ustaw w ignorowanych plikach `.env` i `.dev.vars` te same lokalne wartości `SUPABASE_URL` (API URL) i `SUPABASE_KEY` (klucz `anon`); nie używaj klucza `service_role`. Jeśli pliki już istnieją, sprawdź je i zachowaj ich zawartość przed zmianą — nie nadpisuj ich bez potrzeby. Potwierdź, że `SUPABASE_URL` wskazuje lokalny serwer, a w [config.toml](../../supabase/config.toml) lokalne `auth.email.enable_confirmations` ma wartość `false`. Nie zmieniaj tego ustawienia w produkcyjnym Supabase na potrzeby testu.
+
+### 2. Kontrole i smoke test
+
+```bash
+npx astro sync &&
+npm run lint &&
+npx astro check &&
+npm run build
+```
+
+W pierwszym terminalu uruchom preview z tego builda:
+
+```bash
+npm run preview -- --port 4321
+```
+
+Po komunikacie o gotowości, w drugim terminalu, z katalogu repozytorium:
+
+```bash
+BASE_URL=http://localhost:4321 npm run smoke
+```
+
+Wszystkie kroki muszą mieć wynik `PASS`. Smoke test tworzy użytkownika, dlatego **uruchamiaj go wyłącznie na lokalnym preview z lokalnym Supabase, nigdy na produkcji**. Zatrzymaj preview przez `Ctrl+C` w pierwszym terminalu. Lokalnego Supabase nie wyłączaj, jeśli korzystają z niego inne procesy lub osoby.
+
+### 3. Sprawdzenie produkcji i wdrożenie
+
+Sprawdź konto, konfigurację [wrangler.jsonc](../../wrangler.jsonc), stan wdrożeń i nazwy skonfigurowanych sekretów:
+
+```bash
+npx wrangler --version
+npx wrangler whoami
+npx wrangler deployments list
+npx wrangler secret list
+```
+
+Jeśli nie jesteś zalogowany, wykonaj `npx wrangler login` i ponownie `npx wrangler whoami`. Przed wdrożeniem człowiek musi potwierdzić właściwe konto, Worker `parent-control`, projekt produkcyjny Supabase oraz zgodę na zmianę produkcyjną. Istniejące sekrety `SUPABASE_URL` i `SUPABASE_KEY` pozostaw bez zmian, jeśli są poprawne.
+
+Jeśli sekrety trzeba **utworzyć lub zmienić**, po osobnym zatwierdzeniu użyj interaktywnych poleceń poniżej. Wprowadź produkcyjny Project URL i klucz publishable/anon właściwego projektu, bez wpisywania wartości w samym poleceniu ani w historii powłoki. Nie używaj `service_role` ani `sb_secret_...`.
+
+```bash
+npx wrangler secret put SUPABASE_URL
+npx wrangler secret put SUPABASE_KEY
+```
+
+Każde `secret put` natychmiast wdraża nową wersję Workera; nie jest to operacja tylko lokalna. Unikaj jej, jeśli sekrety nie wymagają zmiany. Lokalnych `.env` i `.dev.vars` nie wysyłaj do Cloudflare.
+
+Jeżeli kod lub konfiguracja aplikacji zmieniły się po testach, wróć do kroku 2. Po zatwierdzeniu wdróż przetestowany build:
+
+```bash
+npx wrangler deploy
+npx wrangler deployments list
+```
+
+Zapisz w wyniku wdrożenia commit, istotne niezacommitowane zmiany, wyniki testów oraz identyfikator wdrożonej wersji. `git push` nie wdraża aplikacji w tym planie; publikacja odbywa się poleceniem `wrangler deploy`.
+
+### 4. Weryfikacja produkcji
+
+Sprawdź publiczne strony i przekierowanie niezalogowanego użytkownika:
+
+```bash
+curl -sS -o /dev/null -w 'Strona główna: HTTP %{http_code}\n' https://parent-control.parent-control.workers.dev/
+curl -sS -o /dev/null -w 'Logowanie: HTTP %{http_code}\n' https://parent-control.parent-control.workers.dev/auth/signin
+curl -sS -o /dev/null -w 'Dashboard: HTTP %{http_code}, przekierowanie: %{redirect_url}\n' https://parent-control.parent-control.workers.dev/dashboard
+```
+
+Oczekiwane wyniki to odpowiednio `200`, `200` oraz `302` do `/auth/signin`. Następnie w przeglądarce użyj wyłącznie konta testowego: sprawdź logowanie, dashboard, wylogowanie i ponowną odmowę dostępu do dashboardu; w razie potrzeby sprawdź również rejestrację i link potwierdzający e-mail. Przy błędach sprawdź logi Workera, nie ujawniając tokenów ani cookies. Nie używaj automatycznego smoke testu na produkcji.
+
 ## Dokumentacja zewnętrzna
 
 - [Astro na Cloudflare](https://docs.astro.build/en/guides/deploy/cloudflare/)
