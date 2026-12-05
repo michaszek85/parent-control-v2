@@ -30,7 +30,8 @@ Checkbox oznacza zadanie wykonane i zweryfikowane. Zatwierdzenie planu nie zast�
 - [ ] Skonfigurować Site URL i dozwolone adresy przekierowań osobno dla obu projektów. Zweryfikować przepływ potwierdzenia e-maila; obecny kod nie przekazuje jawnego `redirectTo`.
   - 2026-12-05: w projekcie testowym ustawiono Site URL i dozwolony adres `https://main-parent-control.parent-control.workers.dev`. Użytkownik potwierdził otrzymanie e-maila, powrót do aplikacji i poprawne logowanie.
   - W projekcie produkcyjnym ustawiono jako planowany Site URL i dozwolony adres `https://parent-control.parent-control.workers.dev`. Produkcja nie jest jeszcze wdrożona; po wdrożeniu należy potwierdzić adres oraz przetestować e-mail i logowanie. W razie zmiany adresu zaktualizować oba ustawienia.
-- [ ] **Człowiek:** wybrać dostawcę SMTP, skonfigurować go w Supabase oraz ustawić domenę nadawczą i SPF/DKIM/DMARC. Domyślna poczta Supabase nie jest przeznaczona do produkcji.
+- [x] **Człowiek:** skonfigurować dostawcę SMTP w produkcyjnym projekcie Supabase. Konfiguracja zgłoszona przez użytkownika 2026-12-05; wysyłka nie została jeszcze przetestowana.
+- [ ] Po wdrożeniu produkcji przetestować wysyłkę e-maila, potwierdzenie rejestracji i logowanie na adresie spoza zespołu Supabase. Jeśli używana jest własna domena nadawcza, zweryfikować także SPF/DKIM/DMARC.
 - [ ] Wybrać adres aplikacji: `workers.dev` lub własną domenę; w drugim przypadku zaplanować DNS i potwierdzić własność domeny.
 - [ ] Ograniczyć rejestrację i dostęp zgodnie z modelem jednego gospodarstwa. Starter ma obecnie publiczny formularz rejestracji.
 
@@ -46,7 +47,7 @@ Poniższe czynności wykonuj z katalogu głównego repozytorium. Wszystkie warto
 - [ ] W każdym projekcie otwórz **Connect** lub ustawienia API i znajdź **Project URL** oraz **Publishable key**. Dla tej aplikacji używaj klucza publishable albo starszego `anon`; nigdy nie używaj `sb_secret_...` ani `service_role`, które omijają RLS.
 - [ ] Zapisz sobie, który URL i klucz należą do którego projektu. W konfiguracji aplikacji nazwy pól to `SUPABASE_URL` i `SUPABASE_KEY`; nie zamieniaj wartości między środowiskami.
 - [ ] W **Authentication → URL Configuration** ustaw Site URL produkcji na rzeczywisty adres aplikacji, a w projekcie testowym na właściwy adres preview. Dodaj dozwolone adresy przekierowań osobno dla każdego projektu, ograniczając produkcję do konkretnych adresów.
-- [ ] W **Authentication → Email** sprawdź konfigurację potwierdzania adresu. Dla produkcji zachowaj potwierdzanie i skonfiguruj własne SMTP w **Authentication → SMTP Settings**; wyślij wiadomość testową na adres, do którego masz dostęp. Domyślna usługa wysyła tylko do członków zespołu projektu i ma niskie limity.
+- [ ] W **Authentication → Email** sprawdź konfigurację potwierdzania adresu. Dla produkcji zachowaj potwierdzanie i po wdrożeniu przetestuj skonfigurowane SMTP, wysyłając wiadomość na adres, do którego masz dostęp. Domyślna usługa wysyła tylko do członków zespołu projektu i ma niskie limity.
 - [ ] Po otrzymaniu adresu preview zweryfikuj link w wiadomości, powrót do właściwego środowiska i logowanie. Obecny endpoint rejestracji nie przekazuje `redirectTo`, więc sprawdź również Site URL i szablon wiadomości; nie zakładaj, że sam wpis na liście przekierowań wystarczy.
 
 ### 2. Skonfiguruj lokalne połączenie
