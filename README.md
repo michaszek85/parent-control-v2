@@ -77,7 +77,8 @@ This project uses [Supabase](https://supabase.com/) for authentication. Environm
 
 ### First-time setup (local, no cloud project needed)
 
-Requires [Docker](https://www.docker.com/) and ~7 GB RAM.
+Requires [Podman](https://podman.io/) and ~7 GB RAM. Supabase runs with its experimental Podman
+runtime.
 
 1. Create your `.env` file:
 
@@ -91,10 +92,10 @@ cp .env.example .env
 npx supabase init
 ```
 
-3. Start the local stack (downloads Docker images on first run):
+3. Start the local stack (downloads container images on first run):
 
 ```bash
-npx supabase start
+npm run supabase:start
 ```
 
 4. Copy the credentials printed by the CLI into your `.env` and `.dev.vars`:
@@ -107,7 +108,7 @@ SUPABASE_KEY=<anon key from CLI output>
 5. To stop the stack when done:
 
 ```bash
-npx supabase stop
+npm run supabase:stop
 ```
 
 The local Studio UI is available at `http://localhost:54323`.

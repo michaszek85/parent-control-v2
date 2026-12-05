@@ -37,7 +37,7 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 - Use the Node.js version in @.nvmrc.
 - Set `SUPABASE_URL` and `SUPABASE_KEY` in `.env` for Node or `.dev.vars` for local Cloudflare development; do not commit secrets.
-- Local Supabase: `npx supabase start` (requires Docker)
+- Local Supabase: `npm run supabase:start` (requires Podman; uses the experimental stack runtime)
 - Cloudflare local dev: secrets go in `.dev.vars` (gitignored)
 - Deploy: `npx wrangler deploy` (requires Cloudflare account + `wrangler` auth)
 

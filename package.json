@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "supabase:start": "SUPABASE_EXPERIMENTAL_STACK=1 supabase start --runtime podman",
+    "supabase:stop": "SUPABASE_EXPERIMENTAL_STACK=1 supabase stop"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
