@@ -46,7 +46,7 @@ Przed właściwym wdrożeniem powtórzyć walidację dla dokładnie tego stanu k
 
 **Wynik wykonania (2026-12-05; baza commit `3de9331`, sprawdzony stan roboczy):** uruchomiono lokalny Supabase przez CLI 3.5.0 z runtime Podman. Zmieniono przestarzałą sekcję `[inbucket]` na `[local_smtp]` w [config.toml](../../supabase/config.toml), aby CLI v3 mógł odczytać konfigurację. `astro sync`, lint, `astro check` (29 plików, 0 błędów i ostrzeżeń), build oraz wszystkie 8 kroków smoke testu przeszły na Node.js 26.13.0 z lokalnym Supabase. Build zgłosił ostrzeżenie o braku `site` w konfiguracji sitemap. Test korzystał z lokalnych sekretów w ignorowanych `.env` i `.dev.vars`, bez danych produkcyjnych.
 
-## Faza 2 — przygotowanie produkcji
+## Faza 2 — przygotowanie produkcji (częściowo zakończona)
 
 Dotychczas odnotowano:
 
@@ -58,10 +58,11 @@ Dotychczas odnotowano:
 Przed zmianami produkcyjnymi:
 
 - [x] **Człowiek (potwierdzono 2026-12-05):** potwierdzono właściwe konto Cloudflare, projekt produkcyjny Supabase, koszty, limity i możliwości odtwarzania kopii.
-- [ ] W Supabase zweryfikować Site URL i dozwolone adresy przekierowań dla rzeczywistego adresu produkcyjnego oraz zachować potwierdzanie e-maila. Planowany adres ustawiono wcześniej; potwierdzić go po wdrożeniu. Endpoint rejestracji nie przekazuje jawnego `redirectTo`.
-- [ ] Sprawdzić stan schematu i migracji produkcyjnego Supabase. Jeśli wymagane są migracje, przygotować i osobno zatwierdzić ich zastosowanie oraz plan odzyskiwania danych. Rollback Workera nie cofa bazy.
-- [ ] Przygotować produkcyjny Project URL i klucz publishable albo `anon` do wpisania przez człowieka. Nie używać `sb_secret_...` ani `service_role`, które omijają RLS.
-- [ ] Sprawdzić wersję Wrangler i konto:
+- [x] **Potwierdzone przez użytkownika 2026-12-05:** produkcyjny Site URL i dozwolone redirect URLs w Supabase są poprawne.
+- [ ] Potwierdzić, że produkcyjne potwierdzanie e-maila pozostaje włączone. Endpoint rejestracji nie przekazuje jawnego `redirectTo`.
+- [ ] Sprawdzić stan schematu produkcyjnego Supabase oraz migracji. Użytkownik potwierdził, że schemat/migracje nie zostały wykonane. Jeśli są wymagane, przygotować i osobno zatwierdzić ich zastosowanie oraz plan odzyskiwania danych. Rollback Workera nie cofa bazy.
+- [x] Przygotowano produkcyjny Project URL `https://dxjxjvsvrmynsvsxsjfn.supabase.co` i identyfikację klucza publishable produkcyjnego projektu. Pełna wartość klucza nie została zapisana ani ujawniona w tym planie; wpisuje ją człowiek w Fazy 3. Nie używać `sb_secret_...` ani `service_role`, które omijają RLS.
+- [x] Sprawdzono wersję Wrangler i konto:
 
   ```bash
   npx wrangler --version
@@ -69,9 +70,11 @@ Przed zmianami produkcyjnymi:
   npx wrangler whoami
   ```
 
-- [ ] Potwierdzić, że `parent-control` wskazuje właściwy Worker na właściwym koncie i nie spowoduje nadpisania innej aplikacji.
+- [x] Potwierdzono, że konfiguracja wskazuje Worker `parent-control` na właściwym koncie i nie nadpisze istniejącego wdrożenia.
 
-**Kryterium ukończenia:** konto, adres, schemat i wartości konfiguracji zostały sprawdzone, a zakres ewentualnych migracji jest znany.
+**Pozostałe do zamknięcia w Fazie 2:** potwierdzić włączenie produkcyjnego potwierdzania e-maila oraz ustalić stan schematu i migracji produkcyjnej bazy.
+
+**Wynik częściowy (2026-12-05):** Wrangler 4.171.0 jest zalogowany do konta `Gawlinski.michal@gmail.com's Account`, account ID `229b19b0fe2885c126f2efcd0eebb0db`. [wrangler.jsonc](../../wrangler.jsonc) jawnie definiuje Worker `parent-control`; lista wdrożeń i wersji nie zwróciła wcześniejszych wdrożeń, więc pierwsze wdrożenie nie nadpisze istniejącej wersji pod tą nazwą. Dostępne projekty Supabase to aktywny produkcyjny `parent-control-v2` (`dxjxjvsvrmynsvsxsjfn`) oraz oddzielny testowy `parent-control-v2-test` (`ilgoczcvnbtopcowmnxl`). Repozytorium nie zawiera plików migracji ani instrukcji SQL dla Supabase. Użytkownik potwierdził poprawność produkcyjnego Site URL i redirect URLs; potwierdził też, że schemat/migracje produkcyjnej bazy nie zostały wykonane. Nie wprowadzono zmian w produkcyjnym projekcie.
 
 ## Faza 3 — ręczne wdrożenie produkcyjne
 
