@@ -23,7 +23,7 @@ Rodzice pracujący w różnych godzinach, którzy często mijają się w domu w 
 
 Istniejące kanały (czat, SMS) zawodzą, ponieważ wiadomości giną w natłoku innych rozmów i brakuje w nich prostego, jednoznacznego statusu „tu i teraz” (podano / nie podano, obejrzano / nie obejrzano), który można sprawdzić w sekundę bez kontaktu z drugim rodzicem.
 
-*Notatka skali (100x):* Sama reguła domenowa wyznaczania dawek na dzień nie zmienia się przy większej liczbie rodzin — przy ewentualnym skalowaniu kluczowa staje się izolacja danych między gospodarstwami i prosty onboarding drugiego rodzica.
+*Notatka skali (100x):* Reguła domenowa wyznaczania dawek na dzień nie zmienia się przy większej liczbie rodzin. Już w MVP każde gospodarstwo musi mieć odizolowane dane, a dołączenie kolejnych osób odbywa się przez zaproszenie jego założyciela.
 
 ## User & Persona
 
@@ -69,13 +69,15 @@ Istniejące kanały (czat, SMS) zawodzą, ponieważ wiadomości giną w natłoku
   > Socrates: Counter-arguments considered: (1) "Konieczność wchodzenia w profil każdego dziecka osobno spowalnia szybki rzut oka «co dziś?»." (2) "Nieaktualny (zcache’owany) widok grozi podaniem podwójnej dawki." Resolution: kept; widok musi zapewniać zawsze aktualny status i szybki wgląd w dzisiejsze dawki.
 - FR-005: Parent can sign in to their individual account and access the shared household data. Priority: must-have
   > Socrates: Counter-argument considered: "Zbyt krótkie sesje logowania zabiją użyteczność «w biegu»." Resolution: kept; wymaganie utrzymania sesji między wizytami ujęte jako oczekiwanie jakościowe (NFR).
+- FR-006: An authenticated user without a household can create one; each account can belong to at most one household. Priority: must-have
+- FR-007: Only the household creator can invite additional members by email; invitees must accept the invitation to access that household. Priority: must-have
 
 ## Non-Functional Requirements
 
 - Zmiana statusu podania dawki zapisana przez jednego rodzica jest widoczna dla drugiego rodzica w czasie poniżej 5 sekund od zapisu po otwarciu lub odświeżeniu widoku, bez prezentowania nieaktualnych danych.
 - Zalogowany rodzic pozostaje zalogowany na swoim zaufanym urządzeniu przez co najmniej 30 dni bez konieczności ponownego podawania poświadczeń, aby możliwe było szybkie sprawdzenie i odhaczenie dawki w pośpiechu.
 - Produkt jest w pełni użyteczny zarówno na urządzeniach mobilnych, jak i na komputerach w dwóch najnowszych głównych wersjach popularnych przeglądarek.
-- Dane dotyczące dzieci, ich chorób i podawanych leków są dostępne wyłącznie dla uwierzytelnionych rodziców przypisanych do tego samego gospodarstwa domowego i nie są udostępniane żadnym osobom trzecim.
+- Dane dotyczące dzieci, ich chorób i podawanych leków są dostępne wyłącznie dla uwierzytelnionych członków przypisanych do danego gospodarstwa domowego. Dane różnych gospodarstw są od siebie odizolowane i nie są udostępniane osobom spoza danego gospodarstwa.
 
 ## Business Logic
 
@@ -87,15 +89,15 @@ W rezultacie oboje rodzice widzą na dany dzień jednoznaczny stan każdej zapla
 
 ## Access Control
 
-- **Model dostępu:** Logowanie indywidualnym kontem (email + hasło / OAuth / link logowania — szczegóły mechanizmu do wyboru na etapie stacku). Każdy rodzic loguje się na swoje konto z własnego urządzenia, dzięki czemu widać, kto dokładnie odhaczył podanie leku lub aktywność.
-- **Role:** Płaski model — oboje rodzice w ramach gospodarstwa domowego mają równe uprawnienia (dodawanie, edycja, odhaczanie leków i aktywności dzieci).
-- **Ochrona tras:** Niezalogowany użytkownik nie ma dostępu do żadnych danych rodziny i jest kierowany do logowania.
+- **Konta i gospodarstwa:** Użytkownik może zarejestrować własne konto i utworzyć gospodarstwo albo dołączyć do istniejącego gospodarstwa po zaakceptowaniu zaproszenia e-mailowego. Konto może należeć najwyżej do jednego gospodarstwa.
+- **Role:** Założyciel gospodarstwa może zapraszać członków e-mailem. Członkowie mają równe uprawnienia do danych gospodarstwa (dodawanie, edycja, odhaczanie leków i aktywności dzieci), ale nie mogą zapraszać kolejnych osób.
+- **Izolacja i ochrona:** Niezalogowany użytkownik nie ma dostępu do danych. Uwierzytelnienie samo w sobie nie daje dostępu do gospodarstwa — wymagane jest członkostwo. Dostęp do danych musi być ograniczony do gospodarstwa użytkownika i egzekwowany również po stronie bazy danych.
 
 ## Non-Goals
 
 - **Brak śledzenia czasu oglądania TV i innych aktywności dzieci w MVP** — odłożone do kolejnej wersji (v2 / Secondary), aby w 3 tygodnie dowieźć krytyczny przepływ lekowy.
 - **Brak harmonogramów interwałowych (co X godzin), leków doraźnych i automatycznych powiadomień push/SMS** — MVP ogranicza się do prostych pór dnia (rano / południe / wieczór) i sprawdzania statusu na żądanie.
-- **Brak publicznej rejestracji wielu rodzin (multi-tenant) i dodatkowych ról opiekunów (dziadkowie, niania)** — pierwsza wersja obsługuje jedno konkretne gospodarstwo domowe z równymi uprawnieniami obojga rodziców.
+- **Brak członkostwa jednego konta w wielu gospodarstwach oraz dodatkowych poziomów uprawnień dla opiekunów** — każde konto należy najwyżej do jednego gospodarstwa; członkowie mają równe uprawnienia do danych, a zapraszać może tylko założyciel.
 - **Brak bazy leków, weryfikacji interakcji medycznych i porad zdrowotnych** — aplikacja służy wyłącznie do koordynacji między rodzicami i nie zastępuje lekarza ani farmaceuty.
 - **Brak trybu offline-first z synchronizacją konfliktów oraz natywnych aplikacji mobilnych (iOS/Android)** — MVP działa jako aplikacja webowa przy założeniu dostępu do sieci.
 

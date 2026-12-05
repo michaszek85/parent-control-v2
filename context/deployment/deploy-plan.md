@@ -31,11 +31,11 @@ Checkbox oznacza zadanie wykonane i zweryfikowane. Zatwierdzenie planu nie zast�
   - 2026-12-05: w projekcie testowym ustawiono Site URL i dozwolony adres `https://main-parent-control.parent-control.workers.dev`. Użytkownik potwierdził otrzymanie e-maila, powrót do aplikacji i poprawne logowanie.
   - W projekcie produkcyjnym ustawiono jako planowany Site URL i dozwolony adres `https://parent-control.parent-control.workers.dev`. Produkcja nie jest jeszcze wdrożona; po wdrożeniu należy potwierdzić adres oraz przetestować e-mail i logowanie. W razie zmiany adresu zaktualizować oba ustawienia.
 - [x] **Człowiek:** skonfigurować dostawcę SMTP w produkcyjnym projekcie Supabase. Konfiguracja zgłoszona przez użytkownika 2026-12-05; wysyłka nie została jeszcze przetestowana.
-- [ ] Po wdrożeniu produkcji przetestować wysyłkę e-maila, potwierdzenie rejestracji i logowanie na adresie spoza zespołu Supabase. Jeśli używana jest własna domena nadawcza, zweryfikować także SPF/DKIM/DMARC.
+- [ ] Po wdrożeniu produkcji przetestować wysyłkę zaproszenia e-mailowego, jego akceptację i logowanie na adresie spoza zespołu Supabase. Samodzielna rejestracja może utworzyć nowe, odizolowane gospodarstwo; dołączenie do istniejącego wymaga zaproszenia. Jeśli używana jest własna domena nadawcza, zweryfikować także SPF/DKIM/DMARC.
 - [x] Wybrać adres aplikacji: `workers.dev`; produkcja: `https://parent-control.parent-control.workers.dev`.
-- [ ] Ograniczyć rejestrację i dostęp zgodnie z modelem jednego gospodarstwa. Starter ma obecnie publiczny formularz rejestracji.
+- [ ] Wdrożyć model gospodarstw zgodnie z [PRD](../foundation/prd.md): nowy użytkownik może utworzyć własne gospodarstwo, konto należy najwyżej do jednego gospodarstwa, a do istniejącego gospodarstwa można dołączyć wyłącznie po zaproszeniu e-mailowym od jego założyciela. Sprawdzić izolację danych między gospodarstwami; sam formularz rejestracji nie może dawać dostępu do cudzych danych.
 
-**Kryterium ukończenia:** konta testowe potwierdzają e-mail i logują się we właściwym środowisku; preview nie korzysta z produkcyjnego Supabase.
+**Kryterium ukończenia:** konta testowe potwierdzają e-mail, mogą utworzyć gospodarstwo lub dołączyć do niego przez zaproszenie i logują się we właściwym środowisku; preview nie korzysta z produkcyjnego Supabase.
 
 ## Instrukcja: połączenie Supabase i Wrangler
 
@@ -61,7 +61,7 @@ Poniższe czynności wykonuj z katalogu głównego repozytorium. Wszystkie warto
   ```
 
 - [ ] Zastąp oba znaczniki właściwymi wartościami **testowego** projektu. `.dev.vars` jest ignorowany przez Git; nie dodawaj go do repozytorium. Gdy istnieje `.dev.vars`, Wrangler wybiera go zamiast `.env` — umieść w nim obie wymagane wartości.
-- [ ] Uruchom `npm run dev`, otwórz wskazany przez terminal adres i sprawdź rejestrację oraz logowanie testowego konta. Zamknij serwer po teście. Dla smoke testu użyj lokalnego Supabase zgodnie z [README](../../README.md), nie produkcyjnego projektu.
+- [ ] Uruchom `npm run dev`, otwórz wskazany przez terminal adres i sprawdź utworzenie gospodarstwa przez testowe konto, zaproszenie drugiego konta e-mailem, akceptację zaproszenia oraz odmowę dostępu do danych innemu, niezaproszonemu kontu. Zamknij serwer po teście. Dla smoke testu użyj lokalnego Supabase zgodnie z [README](../../README.md), nie produkcyjnego projektu.
 
 **Weryfikacja:** brak komunikatu o niepoprawnej konfiguracji nie dowodzi połączenia; poprawne logowanie testowego użytkownika potwierdza, że aplikacja może korzystać z Auth.
 
@@ -171,7 +171,7 @@ Workflow i reguły środowiska nie zostały jeszcze zweryfikowane w GitHub Actio
   ```
 
 - [ ] Dla przyszłych migracji Supabase stosować zgodność wsteczną i osobny plan odzyskiwania danych. Rollback Workera nie cofa bazy.
-- [ ] Przed użyciem prawdziwych danych wdrożyć i przetestować funkcje lekowe, RLS i izolację gospodarstwa, brak cache danych osobistych, dostęp rodziców oraz aktualność stanu poniżej **5 sekund** zgodnie z PRD.
+- [ ] Przed użyciem prawdziwych danych wdrożyć i przetestować funkcje lekowe, RLS i izolację danych między gospodarstwami, ograniczenie do jednego gospodarstwa na konto, zapraszanie wyłącznie przez założyciela, brak cache danych osobistych, dostęp członków oraz aktualność stanu poniżej **5 sekund** zgodnie z PRD.
 - [ ] Osobno potwierdzić 30-dniową sesję i scenariusze awarii sieci. Do spełnienia tych warunków aplikacja nie powinna służyć do koordynacji leków.
 
 **Kryterium ukończenia:** utrzymanie i rollback są sprawdzone, a przed użyciem rodzinnym spełniono wszystkie warunki produktowe.
