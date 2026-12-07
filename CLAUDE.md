@@ -1,5 +1,12 @@
 # Rules for AI
 
+## Roadmap and GitHub issues
+
+- When working on a roadmap item, find its GitHub issue using the roadmap ID or Change ID in `context/foundation/roadmap.md`; verify the match before updating it. Do not guess if the match is ambiguous.
+- Keep the issue aligned with actual work: record meaningful progress or blockers, update an existing status field or label when applicable, and link related pull requests. Create a pull request only when requested or required by the agreed workflow.
+- Close the issue only when its scope is complete and verified, including merge if a pull request is required. Keep the roadmap's item status consistent with the verified progress.
+- If the issue cannot be identified or GitHub cannot be updated, report this to the user rather than claiming synchronization succeeded.
+
 ## Key conventions
 
 - **Path alias**: use `@/` for imports from `src/`; the mapping is configured in @tsconfig.json.
